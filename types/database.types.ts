@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -654,10 +654,13 @@ export type Database = {
           bio: string | null
           business_name: string | null
           city: string | null
+          clerk_issuer: string | null
+          clerk_subject: string | null
           country: string | null
           created_at: string
           full_name: string | null
           id: string
+          native_id: string | null
           phone: string | null
           postal_code: string | null
           profession: string | null
@@ -673,10 +676,13 @@ export type Database = {
           bio?: string | null
           business_name?: string | null
           city?: string | null
+          clerk_issuer?: string | null
+          clerk_subject?: string | null
           country?: string | null
           created_at?: string
           full_name?: string | null
           id: string
+          native_id?: never
           phone?: string | null
           postal_code?: string | null
           profession?: string | null
@@ -691,10 +697,13 @@ export type Database = {
           bio?: string | null
           business_name?: string | null
           city?: string | null
+          clerk_issuer?: string | null
+          clerk_subject?: string | null
           country?: string | null
           created_at?: string
           full_name?: string | null
           id?: string
+          native_id?: never
           phone?: string | null
           postal_code?: string | null
           profession?: string | null
@@ -1033,7 +1042,9 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      cf_create_draft: { Args: { payload: Json }; Returns: string }
+      cf_ensure_workspace: { Args: Record<PropertyKey, never>; Returns: string }
+      cf_workspace_id: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       [_ in never]: never
