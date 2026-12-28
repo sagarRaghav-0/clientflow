@@ -1,4 +1,8 @@
 "use client";
+import { SettingsPanel } from "./settings";
+import { Settings } from "lucide-react";
+import { Analytics } from "./analytics";
+import { ChartColumn } from "lucide-react";
 import { Sales } from "./sales";
 import { Billing } from "./billing";
 import { Projects } from "./projects";
@@ -22,7 +26,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
-const icons = [Users, FolderKanban, FileText, Target];
+const icons = [Users, FolderKanban, FileText, Target, ChartColumn, Settings];
 type Props = {
   workspace: string;
   currency: string;
@@ -51,7 +55,7 @@ export function WorkspaceShell({
   const menu = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLDialogElement>(null);
   const { user } = useUser();
-  const names = ["Overview", ...groups.map((g) => g.label)];
+  const names = ["Overview", ...groups.map((g) => g.label), "Analytics", "Settings"];
   const active = query ? "Search" : names.includes(view) ? view : "Overview";
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
@@ -234,7 +238,7 @@ export function WorkspaceShell({
               Could not load: {issues.join(", ")}
             </p>
           )}
-          {active === "Leads" ? <Sales workspace={workspace} currency={currency} key={workspace} /> : active === "Invoices" ? <Billing workspace={workspace} currency={currency} key={workspace} /> : active === "Projects" ? <Projects key={workspace} workspace={workspace} currency={currency} /> : active === "Clients" ? (
+          {active === "Settings" ? <SettingsPanel key={workspace} workspace={workspace} /> : active === "Analytics" ? <Analytics key={workspace} workspace={workspace} currency={currency} /> : active === "Leads" ? <Sales workspace={workspace} currency={currency} key={workspace} /> : active === "Invoices" ? <Billing workspace={workspace} currency={currency} key={workspace} /> : active === "Projects" ? <Projects key={workspace} workspace={workspace} currency={currency} /> : active === "Clients" ? (
             <Business
               key={workspace}
               workspace={workspace}
