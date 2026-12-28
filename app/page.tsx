@@ -1,69 +1,227 @@
-import Image from "next/image";
+import {
+  Clock3,
+  FolderKanban,
+  IndianRupee,
+  Layers,
+  Users,
+} from "lucide-react";
+
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+const stats = [
+  {
+    title: "Total Revenue",
+    value: "₹1,24,500",
+    description: "+18.2% this month",
+    icon: IndianRupee,
+    color: "text-success",
+    background: "bg-success/10",
+  },
+  {
+    title: "Active Projects",
+    value: "12",
+    description: "3 due this week",
+    icon: FolderKanban,
+    color: "text-primary",
+    background: "bg-primary/10",
+  },
+  {
+    title: "Total Clients",
+    value: "24",
+    description: "4 new clients",
+    icon: Users,
+    color: "text-info",
+    background: "bg-info/10",
+  },
+  {
+    title: "Pending Payments",
+    value: "₹32,000",
+    description: "5 unpaid invoices",
+    icon: Clock3,
+    color: "text-warning",
+    background: "bg-warning/10",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen">
+      <header className="border-b bg-card">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <Layers className="size-6" />
+            </div>
+
+            <h1 className="text-xl font-bold tracking-tight">
+              ClientFlow
+            </h1>
+          </div>
+
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
+        <section>
+          <Badge variant="secondary">
+            Design System Preview
+          </Badge>
+
+          <h2 className="mt-4 text-3xl font-bold">
+            Welcome back, Sagar
+          </h2>
+
+          <p className="mt-2 text-muted-foreground">
+            Here&apos;s an overview of your freelance business.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        </section>
+
+        <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {stats.map((stat) => {
+            const Icon = stat.icon;
+
+            return (
+              <Card
+                key={stat.title}
+                className="transition-shadow hover:shadow-md"
+              >
+                <CardHeader className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    {stat.title}
+                  </CardTitle>
+
+                  <div
+                    className={`rounded-xl p-2.5 ${stat.background}`}
+                  >
+                    <Icon
+                      className={`size-5 ${stat.color}`}
+                    />
+                  </div>
+                </CardHeader>
+
+                <CardContent>
+                  <p className="text-3xl font-bold tracking-tight">
+                    {stat.value}
+                  </p>
+
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {stat.description}
+                  </p>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </section>
+
+        <section className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Button Variants</CardTitle>
+            </CardHeader>
+
+            <CardContent className="flex flex-wrap gap-3">
+              <Button>Primary</Button>
+
+              <Button variant="secondary">
+                Secondary
+              </Button>
+
+              <Button variant="outline">
+                Outline
+              </Button>
+
+              <Button variant="destructive">
+                Delete
+              </Button>
+
+              <Button variant="ghost">
+                Ghost
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Payment Status</CardTitle>
+            </CardHeader>
+
+            <CardContent className="flex flex-wrap gap-3">
+              <Badge className="bg-success/10 text-success">
+                Paid
+              </Badge>
+
+              <Badge className="bg-warning/10 text-warning">
+                Pending
+              </Badge>
+
+              <Badge className="bg-destructive/10 text-destructive">
+                Overdue
+              </Badge>
+
+              <Badge className="bg-info/10 text-info">
+                Processing
+              </Badge>
+
+              <Badge variant="secondary">
+                Draft
+              </Badge>
+            </CardContent>
+          </Card>
+        </section>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Colour Palette</CardTitle>
+          </CardHeader>
+
+          <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            <div>
+              <div className="h-20 rounded-xl bg-primary" />
+              <p className="mt-2 text-sm">Primary</p>
+            </div>
+
+            <div>
+              <div className="h-20 rounded-xl bg-success" />
+              <p className="mt-2 text-sm">Success</p>
+            </div>
+
+            <div>
+              <div className="h-20 rounded-xl bg-warning" />
+              <p className="mt-2 text-sm">Warning</p>
+            </div>
+
+            <div>
+              <div className="h-20 rounded-xl bg-destructive" />
+              <p className="mt-2 text-sm">Danger</p>
+            </div>
+
+            <div>
+              <div className="h-20 rounded-xl bg-info" />
+              <p className="mt-2 text-sm">Information</p>
+            </div>
+
+            <div>
+              <div className="h-20 rounded-xl border bg-muted" />
+              <p className="mt-2 text-sm">Muted</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <footer className="text-center text-sm text-muted-foreground">
+          ClientFlow · Design System v1.0
+        </footer>
+      </div>
+    </main>
   );
 }
