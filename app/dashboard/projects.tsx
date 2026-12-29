@@ -1,9 +1,10 @@
 "use client";
+import { openWorkspaceDialog, useWorkspaceDialog } from "./dialog-utils";
 import { WaitPanel } from "./dashboard-state";
 import "./board.css";
 import { CalendarDays, Columns3, List, Search } from "lucide-react";
 import { ProjectFiles } from "./project-files";
-import { useState, useRef, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   DndContext,
@@ -165,7 +166,7 @@ function Board({ workspace, currency }: Props) {
     [drag, setDrag] = useState("");
   const [busy, setBusy] = useState(false),
     [error, warn] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useWorkspaceDialog();
   const info = useQuery({
     queryKey: ["projects", workspace],
     queryFn: async () => {
@@ -229,7 +230,7 @@ function Board({ workspace, currency }: Props) {
     warn("");
     setItem(t);
     setMode(next);
-    dialog.current?.showModal();
+    openWorkspaceDialog(dialog.current);
   }
   const endPosition = (s: string) =>
     Math.max(

@@ -1,5 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
+import { openWorkspaceDialog, useWorkspaceDialog } from "./dialog-utils";
+import { useState } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -72,7 +73,7 @@ export function DirectoryTable({
 }: Props) {
   "use no memo";
 
-  const modal = useRef<HTMLDialogElement>(null);
+  const modal = useWorkspaceDialog();
   const [id, choose] = useState("");
   const person = rows.find((r) => r.id === id);
   function heading(title: string, up: string, down: string) {
@@ -94,7 +95,7 @@ export function DirectoryTable({
           className="dir-name"
           onClick={() => {
             choose(row.original.id);
-            modal.current?.showModal();
+            openWorkspaceDialog(modal.current);
           }}
         >
           <Identity row={row.original} />

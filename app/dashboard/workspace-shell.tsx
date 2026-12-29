@@ -1,4 +1,5 @@
 "use client";
+import { openWorkspaceDialog } from "./dialog-utils";
 import "./mobile.css";
 import "./clientflow-ui.css";
 import { SettingsPanel } from "./settings";
@@ -11,7 +12,7 @@ import { Projects } from "./projects";
 import { Business } from "./business";
 import Link from "next/link";
 import { UserButton, useUser } from "@clerk/nextjs";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect,  useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Layers,
   Bell,
@@ -56,6 +57,15 @@ export function WorkspaceShell({
   const [small, toggle] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLDialogElement>(null);
+
+  useLayoutEffect(() => {
+    const navigation = menu.current;
+    const finder = search.current;
+    return () => {
+      navigation?.close();
+      finder?.close();
+    };
+  }, []);
   const { user } = useUser();
   const names = ["Overview", ...groups.map((g) => g.label), "Analytics", "Settings"];
   const active = query ? "Search" : names.includes(view) ? view : "Overview";
@@ -64,7 +74,7 @@ export function WorkspaceShell({
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         menu.current?.close();
-        search.current?.showModal();
+        openWorkspaceDialog(search.current);
       }
     }
     window.addEventListener("keydown", shortcut);
@@ -98,7 +108,8 @@ export function WorkspaceShell({
   );
   const brand = (
     <Link
-      href="/dashboard"
+      onClick={() => menu.current?.close()}
+      href="/" aria-label="ClientFlow home"
       className="flex h-16 items-center gap-2 px-5 text-lg font-bold"
     >
       <span className="cf-logo"><Layers size={20}/></span>
@@ -114,7 +125,7 @@ export function WorkspaceShell({
         }
       >
         <div className="sticky top-0">
-          {small ? <Layers className="mx-auto my-5 text-primary" /> : brand}
+          {small ? <Link href="/" aria-label="ClientFlow home" className="block rounded-lg focus-visible:ring-2"><Layers className="mx-auto my-5 text-primary" /></Link> : brand}
           {nav(small)}
         </div>
       </aside>
@@ -167,7 +178,7 @@ export function WorkspaceShell({
           <button
             className="lg:hidden"
             aria-label="Open navigation"
-            onClick={() => menu.current?.showModal()}
+            onClick={() => openWorkspaceDialog(menu.current)}
           >
             <Menu size={20} />
           </button>
@@ -186,7 +197,7 @@ export function WorkspaceShell({
           </div>
           <button
             aria-label="Search workspace"
-            onClick={() => search.current?.showModal()}
+            onClick={() => openWorkspaceDialog(search.current)}
             className="ml-auto flex items-center gap-3 rounded-lg p-1 text-sm text-muted-foreground xl:bg-muted xl:px-3 xl:py-2"
           >
             <Search size={18} />

@@ -1,4 +1,5 @@
 "use client";
+import { openWorkspaceDialog, useWorkspaceDialog } from "./dialog-utils";
 import { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSupabase } from "@/lib/supabase/client";
@@ -33,7 +34,7 @@ export function ProjectFiles({ workspace, project, tasks }: Props) {
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [preview, setPreview] = useState("");
   const [target, setTarget] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useWorkspaceDialog();
   const picker = useRef<HTMLInputElement>(null);
   const locked = useRef(false);
   const object = useRef("");
@@ -153,7 +154,7 @@ export function ProjectFiles({ workspace, project, tasks }: Props) {
         object.current = url;
         setPreview(url);
         setTarget(row.id);
-        dialog.current?.showModal();
+        openWorkspaceDialog(dialog.current);
       } else {
         const link = document.createElement("a");
         link.href = url;
@@ -324,7 +325,7 @@ export function ProjectFiles({ workspace, project, tasks }: Props) {
               aria-label={"Remove " + row.file_name}
               onClick={() => {
                 setTarget(row.id);
-                dialog.current?.showModal();
+                openWorkspaceDialog(dialog.current);
               }}
             >
               <Trash2 size={16} />

@@ -1,227 +1,154 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import {
-  Clock3,
-  FolderKanban,
-  IndianRupee,
   Layers,
   Users,
+  Columns3,
+  FileText,
+  ChartNoAxesCombined,
+  Check,
+  Plus,
 } from "lucide-react";
+import { HomeActions } from "./home-actions";
+import Preview from "./flow-preview";
+import "./flow-home.css";
 
-import { ThemeToggle } from "@/components/shared/theme-toggle";
-
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-
-const stats = [
+export const metadata: Metadata = {
+  title: "Freelance business dashboard",
+  description:
+    "Manage clients, plan project work, create PDF invoices and track payments with ClientFlow.",
+};
+const tools = [
   {
-    title: "Total Revenue",
-    value: "₹1,24,500",
-    description: "+18.2% this month",
-    icon: IndianRupee,
-    color: "text-success",
-    background: "bg-success/10",
-  },
-  {
-    title: "Active Projects",
-    value: "12",
-    description: "3 due this week",
-    icon: FolderKanban,
-    color: "text-primary",
-    background: "bg-primary/10",
-  },
-  {
-    title: "Total Clients",
-    value: "24",
-    description: "4 new clients",
     icon: Users,
-    color: "text-info",
-    background: "bg-info/10",
+    title: "Clients & proposals",
+    copy: "Keep contact details and proposals together. Turn a won lead into a client without retyping their details.",
   },
   {
-    title: "Pending Payments",
-    value: "₹32,000",
-    description: "5 unpaid invoices",
-    icon: Clock3,
-    color: "text-warning",
-    background: "bg-warning/10",
+    icon: Columns3,
+    title: "Project boards",
+    copy: "Set deadlines, attach files and move tasks from backlog to done. Switch to a list when you need a closer look.",
+  },
+  {
+    icon: FileText,
+    title: "Invoices & payments",
+    copy: "Create a PDF with itemized services, tax and discounts. Record partial payments and see the remaining balance.",
+  },
+  {
+    icon: ChartNoAxesCombined,
+    title: "Cash flow",
+    copy: "Compare payments and expenses across months. Keep currencies separate and export a report for your records.",
   },
 ];
-
+const faq = [
+  [
+    "Can I work with international clients?",
+    "Yes. Choose a currency for each invoice and filter your reports by currency. ClientFlow keeps those totals separate and does not convert exchange rates.",
+  ],
+  [
+    "Can I send a proposal or collect a payment here?",
+    "ClientFlow tracks proposals and payments. Share proposals and invoice PDFs yourself, then record payments as they arrive.",
+  ],
+  [
+    "What happens when I finish a project?",
+    "Mark the project complete and keep its tasks and files in your workspace. The invoices and payment history stay available for review.",
+  ],
+  [
+    "Can I use ClientFlow on my phone?",
+    "Yes. Open the dashboard in your mobile browser. The project list view is useful on smaller screens.",
+  ],
+];
+function Brand() {
+  return (
+    <Link className="fh-brand" href="/">
+      <span>
+        <Layers size={22} />
+      </span>
+      ClientFlow
+    </Link>
+  );
+}
 export default function Home() {
   return (
-    <main className="min-h-screen">
-      <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Layers className="size-6" />
-            </div>
-
-            <h1 className="text-xl font-bold tracking-tight">
-              ClientFlow
-            </h1>
-          </div>
-
-          <ThemeToggle />
+    <main className="fh">
+      <header>
+        <div className="fh-inner">
+          <Brand />
+          <nav aria-label="Main">
+            <a href="#features">Features</a>
+            <a href="#questions">FAQ</a>
+          </nav>
+          <HomeActions area="header" />
         </div>
       </header>
-
-      <div className="mx-auto max-w-7xl space-y-8 px-5 py-10 lg:px-8">
-        <section>
-          <Badge variant="secondary">
-            Design System Preview
-          </Badge>
-
-          <h2 className="mt-4 text-3xl font-bold">
-            Welcome back, Sagar
-          </h2>
-
-          <p className="mt-2 text-muted-foreground">
-            Here&apos;s an overview of your freelance business.
-          </p>
-        </section>
-
-        <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map((stat) => {
-            const Icon = stat.icon;
-
-            return (
-              <Card
-                key={stat.title}
-                className="transition-shadow hover:shadow-md"
-              >
-                <CardHeader className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    {stat.title}
-                  </CardTitle>
-
-                  <div
-                    className={`rounded-xl p-2.5 ${stat.background}`}
-                  >
-                    <Icon
-                      className={`size-5 ${stat.color}`}
-                    />
-                  </div>
-                </CardHeader>
-
-                <CardContent>
-                  <p className="text-3xl font-bold tracking-tight">
-                    {stat.value}
-                  </p>
-
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {stat.description}
-                  </p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </section>
-
-        <section className="grid gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Button Variants</CardTitle>
-            </CardHeader>
-
-            <CardContent className="flex flex-wrap gap-3">
-              <Button>Primary</Button>
-
-              <Button variant="secondary">
-                Secondary
-              </Button>
-
-              <Button variant="outline">
-                Outline
-              </Button>
-
-              <Button variant="destructive">
-                Delete
-              </Button>
-
-              <Button variant="ghost">
-                Ghost
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Payment Status</CardTitle>
-            </CardHeader>
-
-            <CardContent className="flex flex-wrap gap-3">
-              <Badge className="bg-success/10 text-success">
-                Paid
-              </Badge>
-
-              <Badge className="bg-warning/10 text-warning">
-                Pending
-              </Badge>
-
-              <Badge className="bg-destructive/10 text-destructive">
-                Overdue
-              </Badge>
-
-              <Badge className="bg-info/10 text-info">
-                Processing
-              </Badge>
-
-              <Badge variant="secondary">
-                Draft
-              </Badge>
-            </CardContent>
-          </Card>
-        </section>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Colour Palette</CardTitle>
-          </CardHeader>
-
-          <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            <div>
-              <div className="h-20 rounded-xl bg-primary" />
-              <p className="mt-2 text-sm">Primary</p>
+      <div className="fh-hero">
+        <div className="fh-inner">
+          <div className="fh-copy">
+            <div className="fh-kicker">
+              <i /> Built for freelancers
             </div>
-
-            <div>
-              <div className="h-20 rounded-xl bg-success" />
-              <p className="mt-2 text-sm">Success</p>
+            <h1>
+              From first lead
+              <br />
+              to <em>final payment.</em>
+            </h1>
+            <p>
+              Organize client work, stay ahead of deadlines and see what you’re
+              owed. Run your freelance business from one dashboard.
+            </p>
+            <div className="fh-actions">
+              <HomeActions area="hero" />
             </div>
-
-            <div>
-              <div className="h-20 rounded-xl bg-warning" />
-              <p className="mt-2 text-sm">Warning</p>
-            </div>
-
-            <div>
-              <div className="h-20 rounded-xl bg-destructive" />
-              <p className="mt-2 text-sm">Danger</p>
-            </div>
-
-            <div>
-              <div className="h-20 rounded-xl bg-info" />
-              <p className="mt-2 text-sm">Information</p>
-            </div>
-
-            <div>
-              <div className="h-20 rounded-xl border bg-muted" />
-              <p className="mt-2 text-sm">Muted</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <footer className="text-center text-sm text-muted-foreground">
-          ClientFlow · Design System v1.0
-        </footer>
+          </div>
+          <Preview />
+        </div>
       </div>
+      <section className="fh-inner fh-features" id="features">
+        <div className="fh-kicker">Inside ClientFlow</div>
+        <h2>One workspace for every job.</h2>
+        <div>
+          {tools.map(({ icon: Icon, title, copy }) => (
+            <article key={title}>
+              <span>
+                <Icon size={22} />
+              </span>
+              <h3>{title}</h3>
+              <p>{copy}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="fh-inner fh-faq" id="questions">
+        <div>
+          <div className="fh-kicker">FAQ</div>
+          <h2>Before you start</h2>
+        </div>
+        <div>
+          {faq.map(([q, a]) => (
+            <details key={q}>
+              <summary>
+                {q}
+                <Plus size={18} />
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <section className="fh-inner fh-end">
+        <div>
+          <h2>Start with your next client.</h2>
+          <p>
+            <Check size={17} /> Add a contact, plan the work and track the
+            invoice.
+          </p>
+        </div>
+        <HomeActions area="end" />
+      </section>
+      <footer className="fh-inner">
+        <Brand />
+        <HomeActions area="footer" />
+      </footer>
     </main>
   );
 }

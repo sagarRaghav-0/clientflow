@@ -1,4 +1,5 @@
 "use client";
+import { openWorkspaceDialog } from "./dialog-utils";
 import { useEffect, useId, useRef, useState } from "react";
 import { FileCheck2, Wallet, Trash2, LoaderCircle, X } from "lucide-react";
 import { toast } from "sonner";
@@ -38,7 +39,7 @@ function ActionDialog({
   const Icon = danger ? Trash2 : action.kind === "issue" ? FileCheck2 : Wallet;
   useEffect(() => {
     const el = modal.current!;
-    el.showModal();
+    openWorkspaceDialog(el);
     cancel.current?.focus();
     const old = document.body.style.overflow;
     document.body.style.overflow = "hidden";

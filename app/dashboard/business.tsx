@@ -1,9 +1,10 @@
 "use client";
+import { openWorkspaceDialog, useWorkspaceDialog } from "./dialog-utils";
 import { WaitPanel } from "./dashboard-state";
 import { DirectoryTable } from "./directory-table";
 import { toast } from "sonner";
 import { useDecision } from "./action-dialog";
-import { useState, useRef, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   QueryClient,
@@ -61,7 +62,7 @@ function Directory({ workspace, currency }: Props) {
   const [editing, edit] = useState<Client | null>(null),
     [busy, setBusy] = useState(false),
     [message, notify] = useState("");
-  const modal = useRef<HTMLDialogElement>(null);
+  const modal = useWorkspaceDialog();
   const result = useQuery({
     queryKey: ["clients", workspace, q, filter, order, page],
     queryFn: async () => {
@@ -98,7 +99,7 @@ function Directory({ workspace, currency }: Props) {
   function open(row: Client | null) {
     edit(row);
     notify("");
-    modal.current?.showModal();
+    openWorkspaceDialog(modal.current);
   }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -380,9 +381,12 @@ function Charts({ workspace, currency }: Props) {
   const info = useQuery({
     queryKey: ["charts", workspace],
     queryFn: async () => {
+      // Billing and Analytics use browser-local calendar days for date-only payments.
       const now = new Date();
+      const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+        .toISOString().slice(0, 10);
       const period = Array.from({ length: 24 }, (_, i) =>
-        new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 23 + i, 1))
+        new Date(Date.UTC(now.getFullYear(), now.getMonth() - 23 + i, 1))
           .toISOString()
           .slice(0, 7),
       );
@@ -393,7 +397,7 @@ function Charts({ workspace, currency }: Props) {
           .select("amount,payment_date,invoices!inner(currency)")
           .eq("user_id", workspace)
           .gte("payment_date", period[0] + "-01")
-          .lte("payment_date", now.toISOString().slice(0, 10))
+          .lte("payment_date", today)
           .order("id")
           .range(offset, offset + 499);
         if (error || !data) throw Error("Payments unavailable");
