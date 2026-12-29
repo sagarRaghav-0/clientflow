@@ -1,0 +1,43 @@
+
+.cf-wait,.cf-retry{padding:18px;border-radius:14px;background:var(--card);border:1px solid var(--border);font-size:14px}
+.cf-wait>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:15px}
+.cf-wait i{height:74px;background:var(--muted);border-radius:12px}
+.cf-wait i:nth-child(n+5){height:155px;grid-column:span 2}
+@media(prefers-reduced-motion:no-preference){.cf-wait i{animation:cfwait 1.3s ease-in-out infinite alternate}@keyframes cfwait{to{opacity:.4}}}
+.cf-retry{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.cf-retry button{background:var(--cf-tint);color:var(--primary);padding:9px 16px;border-radius:9px}
+@media screen and (max-width:700px){
+.cf-ui main{padding:14px}
+.cf-ui main :is(form,label,fieldset,section,article,select,textarea,input){min-width:0;max-width:100%}
+.cf-ui main :is(button,select,input:not([type=checkbox],[type=radio])){min-height:40px}
+.cf-ui main :is(input,select,textarea){font-size:16px}
+.cf-ui dialog:not([aria-label="Navigation"]){max-width:96vw}
+.cf-ui main dialog{max-height:94dvh;overflow-y:auto}
+.cf-ui .dir-panel{max-height:100dvh}
+.cf-ui main :is(h1,h2){overflow-wrap:anywhere}
+.cf-ui .dir-toolbar form{width:100%;grid-template-columns:minmax(0,1fr) auto}
+.cf-ui main[data-view="Clients"] .dir-wrap+div{gap:6px;font-size:12px;flex-wrap:wrap}
+.cf-ui main[data-view="Clients"] .dir-wrap+div button{padding:6px}
+.cf-ui main[data-view="Clients"] section>div:first-of-type{flex-wrap:wrap;gap:10px}
+.cf-ui .cf-stat{min-width:0}
+.cf-ui main .cf-events section{min-width:0}
+.cf-ui .cf-event time{font-size:11px}
+.cf-ui main .cf-controls button{min-height:34px}
+.cf-ui .cf-progress ul{max-width:none}
+.cf-ui .cf-progress{justify-content:center}
+.cf-ui .cf-money>div{min-width:0}
+.cf-wait>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cf-wait i:last-child{display:none}
+}
+@media screen and (max-width:420px){
+.cf-ui>div>header{flex-wrap:wrap;height:auto;min-height:56px;padding-block:6px}
+.cf-ui .cf-theme-holder button{padding-inline:6px}
+.cf-ui .cf-numbers{gap:8px}
+.cf-ui main .cf-stat{padding:10px}
+.cf-ui .cf-stat .cf-label{font-size:12px}
+.cf-ui .cf-intro a{width:100%;justify-content:center}
+.cf-ui .dir-tabs{gap:10px;font-size:12px}
+.cf-ui .dir-panel{padding:15px}
+.cf-ui .cf-events section{padding:14px}
+.cf-ui main[data-view="Invoices"] form label{min-width:0}
+}

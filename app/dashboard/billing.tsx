@@ -1,4 +1,5 @@
 "use client";
+import { WaitPanel } from "./dashboard-state";
 import { InvoiceDownload } from "./invoice-download";
 import "./invoice-ui.css";
 import { toast } from "sonner";
@@ -224,12 +225,10 @@ function Ledger({ workspace, currency }: Props) {
       return id;
     })});
   }
-  if (info.isPending) return <p>Opening invoices…</p>;
+  if (info.isPending) return <WaitPanel label="Loading invoices" />;
   if (info.isError || !info.data)
     return (
-      <button onClick={() => info.refetch()}>
-        Could not load invoices. Retry
-      </button>
+      <div className="cf-retry" role="alert"><span>Could not load invoices.</span><button disabled={info.isFetching} onClick={()=>void info.refetch()}>{info.isFetching?"Retrying…":"Retry"}</button></div>
     );
   const { invoices, clients, projects, owner } = info.data;
   const shown=invoices.filter(row=>{
@@ -264,7 +263,7 @@ function Ledger({ workspace, currency }: Props) {
           </select>
           <span aria-live="polite">{shown.length} of {invoices.length}</span></div>
           <div className="cf-ledger divide-y rounded-2xl border bg-card">
-          {!shown.length&&<p className="p-6">{invoices.length?"No matching invoices.":"Create your first invoice to track payments."}</p>}
+          {!shown.length&&<p className="p-6">{invoices.length?<>No matching invoices. <button className="text-primary" onClick={()=>{search("");setStatusFilter("")}}>Clear filters</button></>:"Create your first invoice to track payments."}</p>}
           {shown.map(i=>{
             const name=clients.find(c=>c.id===i.client_id)?.name
             return (
@@ -448,9 +447,9 @@ function Ledger({ workspace, currency }: Props) {
           </button>
         </form>
       ) : !inv || details.isError ? (
-        <p>Invoice unavailable. Refresh and try again.</p>
+        <div role="alert" className="cf-retry">Invoice unavailable. <button onClick={()=>{void info.refetch();if(inv)void details.refetch()}}>Retry</button></div>
       ) : !details.data ? (
-        <p>Loading invoice…</p>
+        <WaitPanel label="Loading invoice" />
       ) : (
         <>
           <style>

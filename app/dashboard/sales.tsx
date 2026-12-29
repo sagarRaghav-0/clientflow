@@ -1,4 +1,6 @@
 "use client";
+import { WaitPanel } from "./dashboard-state";
+import "./pipeline.css";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -62,6 +64,10 @@ function Pipeline({ workspace, currency }: Props) {
   const db = useSupabase(),
     router = useRouter(),
     { ask, dialog } = useDecision();
+  const [tab,setTab]=useState("Leads")
+  const [statusFilter,setStatusFilter]=useState("all")
+  const [offerQuery,setOfferQuery]=useState("")
+  const [unit,setUnit]=useState(currency)
   const [filter, setFilter] = useState("all"),
     [query, search] = useState(""),
     [mode, show] = useState(""),
@@ -213,19 +219,23 @@ function Pipeline({ workspace, currency }: Props) {
   }
   if (result.isPending)
     return (
-      <div role="status" className="h-40 animate-pulse rounded-xl bg-muted p-6">
-        Loading sales…
-      </div>
+      <WaitPanel label="Loading sales" />
     );
   if (result.isError)
     return (
-      <button className={alt} onClick={() => result.refetch()}>
-        Unable to load the full pipeline. Retry
-      </button>
+      <div className="cf-retry" role="alert"><span>Unable to load the full pipeline.</span><button disabled={result.isFetching} onClick={()=>void result.refetch()}>{result.isFetching?"Retrying…":"Retry"}</button></div>
     );
   const editingLead = mode === "lead";
+  const contacts=new Map(leads.map(l=>[l.id,l]))
+  const visibleOffers=offers.filter(o=>{
+    const contact=contacts.get(o.lead_id??"")
+    return (statusFilter==="all"||statusFilter===o.status)&&[o.title,contact?.name,contact?.company_name,o.scope].join(" ").toLowerCase().includes(offerQuery.trim().toLowerCase())
+  })
+  const activeDeals=leads.filter(l=>l.currency===unit&&!["lost","won"].includes(l.stage)&&l.estimated_value!=null)
+  const estimated=activeDeals.reduce((sum,l)=>sum+Math.round(Number(l.estimated_value)*100),0)/100
+  const units=Array.from(new Set([currency,...leads.map(l=>l.currency)]))
   return (
-    <section className="space-y-5">
+    <section className="cf-sales space-y-5">
       {dialog}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">Sales pipeline</h1>
@@ -410,7 +420,7 @@ function Pipeline({ workspace, currency }: Props) {
                 className="rounded-2xl border bg-card p-4 text-left hover:border-primary"
                 key={title}
                 onClick={() => {
-                  setFilter(key);
+                  setTab("Leads");setFilter(key);
                   search("");
                 }}
               >
@@ -420,7 +430,41 @@ function Pipeline({ workspace, currency }: Props) {
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-3">
+          <section className="pipe-summary rounded-2xl border bg-card">
+            <div className="pipe-estimate">
+              <div><p>Estimated open pipeline</p><strong>{amount(estimated,unit)}</strong><p>{activeDeals.length} open deals with estimates</p></div>
+              <select aria-label="Pipeline value currency" className={alt} value={unit} onChange={e=>setUnit(e.target.value)}>
+                {units.map(code=><option key={code}>{code}</option>)}
+              </select>
+            </div>
+            <div className="pipe-stages" aria-label="Lead counts across all currencies">
+            {stages.map(stage=>{
+              const count=leads.filter(l=>l.stage===stage).length
+              return <button key={stage} data-phase={stage} aria-pressed={tab==="Leads"&&filter===stage} onClick={()=>{setTab("Leads");setFilter(filter===stage&&tab==="Leads"?"all":stage);search("")}}>
+              <b>{count}</b>{label(stage)}<span><i style={{width:(leads.length?count*100/leads.length:0)+"%"}}/></span>
+              </button>
+            })}
+            </div>
+          </section>
+          <div className="pipe-tabs" role="group" aria-label="Sales view">{["Leads","Proposals"].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t} <span>{t==="Leads"?leads.length:offers.length}</span></button>)}</div>
+          {tab==="Proposals"?<>
+            <div className="pipe-tools">
+              <input type="search" className={field} placeholder="Search proposal, company or scope" aria-label="Search proposals" value={offerQuery} onChange={e=>setOfferQuery(e.target.value)}/>
+              <select className={alt} aria-label="Filter proposal status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All statuses</option>{states.map(state=><option key={state} value={state}>{label(state)}</option>)}</select>
+            </div>
+            {!visibleOffers.length&&<p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{offers.length?<>No matching proposals. <button className="text-primary" onClick={()=>{setStatusFilter("all");setOfferQuery("")}}>Clear filters</button></>:"Open a lead and select New proposal to get started."}</p>}
+            {visibleOffers.map(o=>{
+              const contact=contacts.get(o.lead_id??"")
+              return <article key={o.id} className="pipe-offer rounded-2xl border bg-card p-5">
+              <div><span className="pipe-pill" data-phase={o.status}>{label(o.status)}</span><h2>{o.title}</h2>
+              <p>{[contact?.name,contact?.company_name].filter(Boolean).join(" · ")||"Lead unavailable"}</p></div>
+              <div><strong>{amount(o.amount,o.currency)}</strong><p>{o.valid_until?"Valid until "+o.valid_until:"No expiry date"}</p></div>
+              {contact&&<button disabled={busy} className={alt} onClick={()=>open("proposal",contact.id,o.id)}>Edit proposal</button>}
+              {o.scope&&<details><summary>Scope of work</summary><p className="whitespace-pre-wrap">{o.scope}</p></details>}
+              </article>
+            })}
+          </>:<>
+          <div className="pipe-tools">
             <input
               type="search"
               aria-label="Search leads"
@@ -447,7 +491,7 @@ function Pipeline({ workspace, currency }: Props) {
           {!matches.length && (
             <p className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground">
               {leads.length
-                ? "No matching leads."
+                ? <>{filter==="due"&&!leads.some(due)?"No follow-ups are due.":filter==="all"?"No leads match your search.":"No matches in "+label(filter)+"."} <button className="ml-2 font-medium text-primary" onClick={()=>{setFilter("all");search("")}}>Show all leads</button></>
                 : "Add your first prospect to begin tracking deals."}
             </p>
           )}
@@ -455,12 +499,12 @@ function Pipeline({ workspace, currency }: Props) {
             const proposals = offers.filter((o) => o.lead_id === l.id);
             return (
               <article
-                key={l.id}
+                key={l.id} data-due={due(l)}
                 className="space-y-4 rounded-2xl border bg-card p-5 text-sm"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-lg">{l.name}</h2>
+                    <h2 className="pipe-contact"><span aria-hidden="true">{l.name.slice(0,1).toUpperCase()}</span>{l.name}</h2>
                     <p className="break-all text-muted-foreground">
                       {[l.company_name, l.email, l.phone, l.source]
                         .filter(Boolean)
@@ -469,7 +513,7 @@ function Pipeline({ workspace, currency }: Props) {
                   </div>
                   <div className="flex items-center gap-3">
                     <strong>{amount(l.estimated_value, l.currency)}</strong>
-                    <span className="rounded-full bg-accent px-3 py-1 text-accent-foreground">
+                    <span className="pipe-pill" data-phase={l.stage}>
                       {label(l.stage)}
                     </span>
                   </div>
@@ -567,6 +611,7 @@ function Pipeline({ workspace, currency }: Props) {
               </article>
             );
           })}
+          </>}
         </>
       )}
     </section>

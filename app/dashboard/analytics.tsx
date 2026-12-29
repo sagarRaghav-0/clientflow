@@ -1,4 +1,6 @@
 "use client";
+import { WaitPanel } from "./dashboard-state";
+import "./insights.css";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -163,15 +165,11 @@ function Report({ workspace, currency }: Props) {
   });
   if (report.isPending)
     return (
-      <div role="status" className={box + " animate-pulse"}>
-        Preparing your report…
-      </div>
+      <WaitPanel label="Preparing report" />
     );
   if (report.isError || !report.data)
     return (
-      <button className={field} onClick={() => report.refetch()}>
-        Could not load the full report. Retry
-      </button>
+      <div className="cf-retry" role="alert"><span>Could not load the full report.</span><button disabled={report.isFetching} onClick={()=>void report.refetch()}>{report.isFetching?"Retrying…":"Retry"}</button></div>
     );
   const { invoices, expenses, projects, entries, clients, leads } = report.data;
   const current = expenses.find((e) => e.id === editing);
@@ -349,6 +347,13 @@ function Report({ workspace, currency }: Props) {
         disabled={!!editing}
         className="flex min-w-0 flex-wrap items-end gap-3 text-sm print:hidden"
       >
+        <div className="ins-period">
+          {[["Month to date",today.slice(0,7)+"-01",today],
+          ["Last 30 days",new Date(Date.parse(today)-29*86400000).toISOString().slice(0,10),today],
+          ["Year to date",today.slice(0,4)+"-01-01",today],
+          ["Last year",(Number(today.slice(0,4))-1)+"-01-01",(Number(today.slice(0,4))-1)+"-12-31"]].map(([name,a,b])=>
+            <button type="button" key={name} aria-pressed={from===a&&to===b&&!annual} onClick={()=>{start(a);end(b);group(false)}}>{name}</button>)}
+        </div>
         <label className="grid gap-1">
           From
           <input
@@ -511,7 +516,7 @@ function Report({ workspace, currency }: Props) {
           </p>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {summary.map(([k, v]) => (
-              <article key={k} className={box}>
+              <article key={k} className={box+" ins-stat"}>
                 <p className="text-sm text-muted-foreground">{k}</p>
                 <strong className="mt-3 block break-words text-xl tabular-nums">
                   {v}
@@ -520,7 +525,9 @@ function Report({ workspace, currency }: Props) {
             ))}
           </div>
           <article className={box}>
-            <h2>Cash flow</h2>
+            <div className="ins-compare"><h2>Cash flow</h2><span data-sign={Math.sign(data.income-data.prior)}>
+              {data.prior>0?((data.income>data.prior?"+":"")+((data.income-data.prior)*100/data.prior).toFixed(1)+"% receipts vs previous period"):"No receipts in prior period"}
+            </span></div>
             <p className="my-3 text-sm">
               Received {fmt(data.prior)} during {data.prev.previous} –{" "}
               {data.prev.until} · Change {fmt(data.income - data.prior)}

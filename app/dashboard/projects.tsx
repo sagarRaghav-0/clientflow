@@ -1,4 +1,5 @@
 "use client";
+import { WaitPanel } from "./dashboard-state";
 import "./board.css";
 import { CalendarDays, Columns3, List, Search } from "lucide-react";
 import { ProjectFiles } from "./project-files";
@@ -336,12 +337,10 @@ function Board({ workspace, currency }: Props) {
       }
     });
   }
-  if (info.isPending) return <p>Opening projects…</p>;
+  if (info.isPending) return <WaitPanel label="Loading projects" />;
   if (info.isError)
     return (
-      <button onClick={() => info.refetch()}>
-        Could not load projects. Retry
-      </button>
+      <div className="cf-retry" role="alert"><span>Could not load projects.</span><button disabled={info.isFetching} onClick={()=>void info.refetch()}>{info.isFetching?"Retrying…":"Retry"}</button></div>
     );
   const visible=tasks.filter(t=>(!priority||t.priority===priority)&&
     [t.title,t.description].some(v=>v?.toLowerCase().includes(term.trim().toLowerCase())))
@@ -437,11 +436,9 @@ function Board({ workspace, currency }: Props) {
             )}
           </div>
           {tasksQuery.isError ? (
-            <button onClick={() => tasksQuery.refetch()}>
-              Could not load tasks. Retry
-            </button>
+            <div className="cf-retry" role="alert"><span>Could not load tasks.</span><button disabled={tasksQuery.isFetching} onClick={()=>void tasksQuery.refetch()}>{tasksQuery.isFetching?"Retrying…":"Retry"}</button></div>
           ) : tasksQuery.isPending ? (
-            <p>Loading tasks…</p>
+            <WaitPanel label="Loading tasks" />
           ) : (
             <DndContext
               id="project-board"

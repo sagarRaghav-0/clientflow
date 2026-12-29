@@ -1,4 +1,6 @@
 "use client";
+import { WaitPanel } from "./dashboard-state";
+import "./insights.css";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
@@ -36,6 +38,7 @@ function Preferences({ workspace }: Props) {
   const router = useRouter();
   const { openUserProfile } = useClerk();
   const { setTheme } = useTheme();
+  const [panel,choosePanel]=useState("profile")
   const [busy, setBusy] = useState("");
   const query = useQuery({
     queryKey: ["settings", workspace],
@@ -72,7 +75,7 @@ function Preferences({ workspace }: Props) {
         </button>
       </div>
     ) : (
-      <p role="status">Loading settings…</p>
+      <WaitPanel label="Loading settings" />
     );
   const { p, s } = query.data;
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -147,7 +150,7 @@ function Preferences({ workspace }: Props) {
     );
   }
   return (
-    <section className="mx-auto grid max-w-4xl gap-5">
+    <section className="ins-settings" data-panel={panel}>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
         <button
@@ -158,6 +161,8 @@ function Preferences({ workspace }: Props) {
           Manage sign-in & security <ArrowUpRight size={16} />
         </button>
       </header>
+      <nav aria-label="Settings sections">{[["profile","Business profile"],["defaults","Workspace defaults"],["notifications","Notifications"]].map(([key,title])=>
+        <button key={key} type="button" aria-controls={key} aria-pressed={panel===key} onClick={()=>choosePanel(key)}>{title}</button>)}</nav>
       <form className={box} id="profile" onSubmit={submit}>
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <Building2 className="text-primary" size={20} />
@@ -206,7 +211,7 @@ function Preferences({ workspace }: Props) {
         </div>
         {save("profile", "Save profile")}
       </form>
-      <div className="grid items-start gap-5 md:grid-cols-2">
+      <div className="ins-pages">
         <form className={box} id="defaults" onSubmit={submit}>
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <SlidersHorizontal className="text-primary" size={20} />

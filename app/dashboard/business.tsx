@@ -1,4 +1,5 @@
 "use client";
+import { WaitPanel } from "./dashboard-state";
 import { DirectoryTable } from "./directory-table";
 import { toast } from "sonner";
 import { useDecision } from "./action-dialog";
@@ -247,15 +248,13 @@ function Directory({ workspace, currency }: Props) {
 
       <div className="dir-wrap overflow-hidden rounded-2xl border bg-card">
         {result.isPending ? (
-          <p>Loading clients…</p>
+          <WaitPanel label="Loading clients" />
         ) : result.isError ? (
-          <button onClick={() => result.refetch()}>
-            Unable to load clients. Retry
-          </button>
+          <div className="cf-retry" role="alert"><span>Unable to load clients.</span><button disabled={result.isFetching} onClick={()=>void result.refetch()}>{result.isFetching?"Retrying…":"Retry"}</button></div>
         ) : total === 0 ? (
           <p className="p-8 text-center text-muted-foreground">
             {q || filter !== "all"
-              ? "No matches in this view."
+              ? <>No matches in this view. <button className="text-primary" onClick={()=>{search("");select("all");go(0)}}>Show all clients</button></>
               : "Add your first client to start your directory."}
           </p>
         ) : (
@@ -446,15 +445,11 @@ function Charts({ workspace, currency }: Props) {
   });
   if (info.isPending)
     return (
-      <p role="status" className="rounded-xl bg-muted p-5">
-        Loading analytics…
-      </p>
+      <WaitPanel label="Loading overview" />
     );
   if (info.isError)
     return (
-      <button className={field} onClick={() => info.refetch()}>
-        Analytics unavailable. Retry
-      </button>
+      <div className="cf-retry" role="alert"><span>Analytics unavailable.</span><button disabled={info.isFetching} onClick={()=>void info.refetch()}>{info.isFetching?"Retrying…":"Retry"}</button></div>
     );
   const { period, amounts, statuses, counts } = info.data;
   const rows = period

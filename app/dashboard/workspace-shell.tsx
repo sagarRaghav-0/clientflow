@@ -1,4 +1,5 @@
 "use client";
+import "./mobile.css";
 import "./clientflow-ui.css";
 import { SettingsPanel } from "./settings";
 import { Settings } from "lucide-react";
@@ -230,7 +231,7 @@ export function WorkspaceShell({
               )}
             </div>
           </details>
-          <ThemeToggle />
+          <div className="cf-theme-holder"><ThemeToggle /></div>
           <UserButton />
         </header>
         <main data-view={active} className="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
