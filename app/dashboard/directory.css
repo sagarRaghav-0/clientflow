@@ -1,0 +1,35 @@
+.dir-table{width:100%;font-size:14px;text-align:left;border-collapse:collapse;table-layout:fixed}
+.dir-table th{background:var(--muted);color:var(--muted-foreground);font-size:12px;font-weight:600}
+.dir-table th:first-child{width:30%}.dir-table th:nth-child(2){width:28%}.dir-table th:last-child{width:132px}
+.dir-table :is(td,th){padding:16px;overflow-wrap:anywhere}
+.dir-table td{border-top:1px solid var(--border)}
+.dir-table tbody tr:hover{background:color-mix(in srgb,var(--primary) 4%,var(--card))}
+.dir-table button,.dir-person,.dir-actions,.dir-panel a{display:flex;align-items:center;gap:8px;text-align:left}
+.dir-person{gap:12px}.dir-person>span{display:grid;place-items:center;flex:none;width:40px;height:40px;background:var(--cf-tint);color:var(--primary);border-radius:14px;font-weight:600}
+.dir-table small,.dir-panel small{display:block;color:var(--muted-foreground);margin-top:3px;font-size:12px}
+.dir-actions button{padding:8px;border-radius:8px}.dir-actions button:hover{background:var(--muted)}
+.dir-name:hover,.dir-panel a,.dir-table a:hover{color:var(--primary)}
+.dir-badge{display:inline-block;background:var(--muted);padding:4px 10px;border-radius:20px;text-transform:capitalize;font-size:12px}
+.dir-badge[data-state=active]{background:#10b98120;color:#047857}.dark .dir-badge[data-state=active]{color:#6ee7b7}
+.dir-panel{margin:0 0 0 auto;width:min(460px,100%);height:100dvh;max-height:100dvh;max-width:100%;background:var(--card);color:var(--foreground);padding:24px;overflow:auto;overflow-wrap:anywhere;font-size:14px}
+.dir-panel>header{padding-bottom:16px;border-bottom:1px solid var(--border)}
+.dir-panel>.dir-person{margin:25px 0 18px;font-size:19px}
+.dir-tabs{display:flex;gap:14px;overflow-x:auto;margin:24px 0 14px;border-bottom:1px solid var(--border);font-size:13px}
+.dir-tabs button{padding:12px 0;border-bottom:2px solid transparent}.dir-tabs button[aria-pressed=true]{color:var(--primary);border-color:currentColor}
+.dir-toolbar form{min-width:min(100%,320px)}
+.dir-wrap>p,.dir-wrap>button{padding:24px}
+@media(max-width:1150px){
+.dir-table,.dir-table tbody{display:block}.dir-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.dir-table thead:focus-within{position:static;clip-path:none;width:auto;height:auto}
+.dir-table tr{display:grid;grid-template-columns:1fr auto;padding:16px;gap:10px;border-bottom:1px solid var(--border)}
+.dir-table td{border:none;padding:0;min-width:0}.dir-table td:nth-child(2){grid-row:2;grid-column:1/-1}.dir-table td:nth-child(3){grid-row:1;grid-column:2}.dir-table td:nth-child(4){align-self:center}.dir-table td:last-child{justify-self:end}
+}
+
+/* Keep the search action readable at split-screen widths */
+.dir-toolbar form{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0}
+.dir-toolbar form button{white-space:nowrap;overflow-wrap:normal;min-height:40px}
+.dir-toolbar input{min-width:0}
+@media(max-width:900px){
+.dir-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dir-toolbar form{grid-column:1/-1}
+.dir-toolbar select{width:100%;min-width:0;min-height:40px}
+}

@@ -1,4 +1,5 @@
 "use client";
+import "./clientflow-ui.css";
 import { SettingsPanel } from "./settings";
 import { Settings } from "lucide-react";
 import { Analytics } from "./analytics";
@@ -69,7 +70,7 @@ export function WorkspaceShell({
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
   const nav = (compact: boolean) => (
-    <nav aria-label="Workspace" className="space-y-1 p-3">
+    <nav aria-label="Workspace" className="cf-nav space-y-1 p-3">
       {names.map((name, i) => {
         const Icon = i === 0 ? LayoutDashboard : icons[i - 1];
         return (
@@ -88,7 +89,7 @@ export function WorkspaceShell({
             }
           >
             <Icon size={18} />
-            {!compact && name}
+            {!compact && <><span>{name}</span>{groups[i-1]?.count != null && <span className="cf-count">{groups[i-1].count}</span>}</>}
           </Link>
         );
       })}
@@ -99,12 +100,12 @@ export function WorkspaceShell({
       href="/dashboard"
       className="flex h-16 items-center gap-2 px-5 text-lg font-bold"
     >
-      <Layers className="text-primary" />
+      <span className="cf-logo"><Layers size={20}/></span>
       ClientFlow
     </Link>
   );
   return (
-    <div className="flex min-h-dvh">
+    <div className="cf-ui flex min-h-dvh">
       <aside
         className={
           "hidden shrink-0 border-r bg-sidebar lg:block " +
@@ -188,7 +189,7 @@ export function WorkspaceShell({
             className="ml-auto flex items-center gap-3 rounded-lg p-1 text-sm text-muted-foreground xl:bg-muted xl:px-3 xl:py-2"
           >
             <Search size={18} />
-            <span className="hidden xl:inline">Search · Ctrl K</span>
+            <span className="hidden xl:inline">Search workspace <kbd className="ml-4 rounded border px-1.5 py-0.5 text-xs">Ctrl K</kbd></span>
           </button>
           <details className="relative">
             <summary
@@ -232,7 +233,7 @@ export function WorkspaceShell({
           <ThemeToggle />
           <UserButton />
         </header>
-        <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
+        <main data-view={active} className="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
           {issues.length > 0 && (
             <p role="alert" className="text-destructive">
               Could not load: {issues.join(", ")}
@@ -247,35 +248,23 @@ export function WorkspaceShell({
             />
           ) : active === "Overview" ? (
             <>
-              <div className="relative overflow-hidden rounded-2xl bg-indigo-950 p-7 text-white">
-                <div
-                  aria-hidden
-                  className="absolute -right-10 -top-24 size-72 rotate-45 rounded-[30%] border-[35px] border-indigo-500/30 ring-[32px] ring-indigo-400/10"
-                />
-                <p className="relative text-xs font-semibold uppercase tracking-widest text-indigo-200">
-                  Workspace overview
-                </p>
-                <h1 className="relative mt-3 text-3xl font-semibold">
-                  Welcome{user?.firstName ? ", " + user.firstName : ""}
-                </h1>
+              <div className="cf-intro">
+                <div><h1>Welcome back{user?.firstName ? ", " + user.firstName : ""}</h1>
+                <p className="text-sm text-muted-foreground">Here’s what’s happening across your business.</p></div>
+                <Link href={url("Analytics")} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"><ChartColumn size={16}/>View analytics</Link>
               </div>
-              <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+              <div className="cf-numbers">
                 {groups.map((g, i) => {
                   const Icon = icons[i];
                   return (
                     <Link
                       key={g.label}
                       href={url(g.label)}
-                      className="rounded-2xl border bg-card p-4 hover:border-primary"
-                    >
-                      <div className="flex justify-between text-primary">
-                        <Icon size={21} />
-                        <ArrowUpRight size={16} />
-                      </div>
-                      <p className="mt-5 text-sm text-muted-foreground">
-                        {g.label}
-                      </p>
-                      <strong className="text-3xl">{g.count ?? "—"}</strong>
+                      className="cf-stat">
+                      <span className="cf-tile"><Icon size={20}/></span>
+                      <span className="cf-label">{g.label}</span>
+                      <strong>{g.count ?? "—"}</strong>
+                      <ArrowUpRight size={16} aria-hidden/>
                     </Link>
                   );
                 })}

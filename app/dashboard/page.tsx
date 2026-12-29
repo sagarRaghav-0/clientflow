@@ -1,3 +1,4 @@
+import { OverviewEvents } from "./overview-events";
 import { Suspense } from "react";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
@@ -175,42 +176,8 @@ async function Workspace({ searchParams }: Props) {
       markRead={markRead}
       issues={issues}
     >
-      <div className="grid gap-5 xl:grid-cols-2">
-        {[
-          {
-            label: "Open task deadlines",
-            items: tasks.data?.map((t) => [t.title, t.due_date]),
-            empty: "No open tasks with due dates.",
-          },
-          {
-            label: "Recent activity",
-            items: activity.data?.map((a) => [
-              (a.entity_type + " · " + a.action).replaceAll("_", " "),
-              a.created_at.slice(0, 10),
-            ]),
-            empty: "New workspace events will appear here.",
-          },
-        ].map((s) => (
-          <section key={s.label} className="rounded-2xl border bg-card p-5">
-            <h2 className="mb-4 text-lg">{s.label}</h2>
-            {s.items?.length ? (
-              s.items.map(([name, date], i) => (
-                <div
-                  key={i}
-                  className="flex justify-between gap-3 border-t py-3 text-sm"
-                >
-                  <span className="truncate capitalize">{name}</span>
-                  <span className="shrink-0 text-muted-foreground">{date}</span>
-                </div>
-              ))
-            ) : (
-              <p className="rounded-xl bg-muted/50 p-6 text-sm text-muted-foreground">
-                {s.items ? s.empty : "Could not load data."}
-              </p>
-            )}
-          </section>
-        ))}
-      </div>
+      <OverviewEvents deadlines={tasks.data?.map(t=>({title:t.title,date:t.due_date}))??null}
+        events={activity.data?.map(a=>({entity:a.entity_type,action:a.action,date:a.created_at}))??null} />
       <p className="mt-5 text-sm text-muted-foreground">
         {profile.data?.full_name || "Personal workspace"} ·{" "}
         {prefs.data?.currency} · {prefs.data?.timezone}

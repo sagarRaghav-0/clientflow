@@ -1,4 +1,7 @@
 "use client";
+import "./board.css";
+import { CalendarDays, Columns3, List, Search } from "lucide-react";
+import { ProjectFiles } from "./project-files";
 import { useState, useRef, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -51,7 +54,7 @@ function Card({ task, busy, edit, move }: Actions & { task: Task }) {
     disabled: busy,
   });
   return (
-    <article
+    <article data-level={task.priority}
       ref={setNodeRef}
       className={
         "rounded-xl border bg-card p-3 shadow-sm " +
@@ -76,7 +79,8 @@ function Card({ task, busy, edit, move }: Actions & { task: Task }) {
           <GripVertical size={17} />
         </button>
       </div>
-      <div className="my-3 flex items-center justify-between text-xs">
+      {task.description?.trim()&&<p className="line-clamp-2 text-xs text-muted-foreground">{task.description}</p>}
+      <div className="cf-card-meta my-3 flex items-center justify-between text-xs">
         <span
           className={
             "rounded-md px-2 py-1 capitalize " +
@@ -89,7 +93,7 @@ function Card({ task, busy, edit, move }: Actions & { task: Task }) {
         >
           {task.priority}
         </span>
-        {task.due_date}
+        {task.due_date&&<time dateTime={task.due_date} title={task.due_date}><CalendarDays size={13}/>{new Date(task.due_date+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"})}</time>}
       </div>
       <select
         aria-label={"Move " + task.title}
@@ -115,7 +119,7 @@ function Lane({
   const { setNodeRef, isOver } = useDroppable({ id: status });
   return (
     <section
-      ref={setNodeRef}
+      ref={setNodeRef} data-stage={status}
       className={
         "min-h-48 min-w-0 space-y-3 rounded-2xl p-3 " +
         (isOver
@@ -151,6 +155,9 @@ export function Projects(props: Props) {
 function Board({ workspace, currency }: Props) {
   const db = useSupabase(),
     router = useRouter();
+  const [term,setTerm]=useState("")
+  const [priority,setPriority]=useState("")
+  const [layout,setLayout]=useState("board")
   const [selected, pick] = useState(""),
     [mode, setMode] = useState(""),
     [item, setItem] = useState<Task | null>(null),
@@ -336,6 +343,8 @@ function Board({ workspace, currency }: Props) {
         Could not load projects. Retry
       </button>
     );
+  const visible=tasks.filter(t=>(!priority||t.priority===priority)&&
+    [t.title,t.description].some(v=>v?.toLowerCase().includes(term.trim().toLowerCase())))
   const done = tasks.filter((t) => t.status === "done").length;
   return (
     <section className="min-w-0 space-y-5">
@@ -363,7 +372,7 @@ function Board({ workspace, currency }: Props) {
         </div>
       ) : (
         <>
-          <div className="space-y-4 rounded-2xl border bg-card p-5">
+          <div className="cf-project-info space-y-4 rounded-2xl border bg-card p-5">
             <div className="flex flex-wrap gap-3">
               <select
                 aria-label="Project"
@@ -371,7 +380,7 @@ function Board({ workspace, currency }: Props) {
                 disabled={busy}
                 value={projectId}
                 onChange={(e) => {
-                  pick(e.target.value);
+                  pick(e.target.value); setTerm("");setPriority("");
                   warn("");
                 }}
               >
@@ -416,7 +425,7 @@ function Board({ workspace, currency }: Props) {
             {tasksQuery.data && (
               <div>
                 <p className="text-xs text-muted-foreground">
-                  {done} of {tasks.length} tasks complete
+                  {done} of {tasks.length} tasks complete <strong className="float-right text-primary">{tasks.length?Math.round(100*done/tasks.length):0}%</strong>
                 </p>
                 <progress
                   className="h-2 w-full accent-primary"
@@ -444,19 +453,32 @@ function Board({ workspace, currency }: Props) {
                 if (t && e.over) move(t, String(e.over.id));
               }}
             >
-              <div className="overflow-x-auto pb-4">
-                <div className="grid min-w-[1080px] grid-cols-5 gap-3">
+              <div className="cf-board" data-layout={layout}>
+                <div className="cf-controls">
+                  <label><Search size={16}/><input type="search" placeholder="Find a task" aria-label="Find a task" value={term} onChange={e=>setTerm(e.target.value)}/></label>
+                  <select aria-label="Filter task priority" value={priority} onChange={e=>setPriority(e.target.value)}>
+                    <option value="">All priorities</option>
+                    {["urgent","high","medium","low"].map(level=><option key={level} value={level}>{level.charAt(0).toUpperCase()+level.slice(1)}</option>)}
+                  </select>
+                  <div role="group" aria-label="Task layout">
+                    <button aria-pressed={layout==="board"} onClick={()=>setLayout("board")}><Columns3 size={15}/> Board</button>
+                    <button aria-pressed={layout==="list"} onClick={()=>setLayout("list")}><List size={15}/> List</button>
+                  </div>
+                </div>
+                {(term||priority)&&<p className="my-3 text-sm text-muted-foreground" role="status">{visible.length} of {tasks.length} tasks shown <button className="ml-2 text-primary" onClick={()=>{setTerm("");setPriority("")}}>Clear filters</button></p>}
+                <div className="cf-scroll"><div className="cf-lanes">
                   {lanes.map((s) => (
                     <Lane
                       key={s}
                       status={s}
-                      tasks={tasks.filter((t) => t.status === s)}
+                      tasks={visible.filter((t) => t.status === s)}
                       busy={busy}
                       move={move}
                       edit={(t) => show("Edit task", t)}
                     />
                   ))}
                 </div>
+              </div>
               </div>
               <DragOverlay>
                 {drag ? (
@@ -467,6 +489,7 @@ function Board({ workspace, currency }: Props) {
               </DragOverlay>
             </DndContext>
           )}
+          <ProjectFiles key={project.id} workspace={workspace} project={project.id} tasks={tasks} />
         </>
       )}
       <dialog

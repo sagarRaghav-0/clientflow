@@ -1,4 +1,5 @@
 "use client";
+import { DirectoryTable } from "./directory-table";
 import { toast } from "sonner";
 import { useDecision } from "./action-dialog";
 import { useState, useRef, type FormEvent } from "react";
@@ -84,8 +85,8 @@ function Directory({ workspace, currency }: Props) {
             .join(","),
         );
       const { data, count, error } = await request
-        .order(order === "new" ? "created_at" : "name", {
-          ascending: order === "az",
+        .order(order === "new" || order === "old" ? "created_at" : order === "status" || order === "reverse" ? "status" : "name", {
+          ascending: ["az","old","status"].includes(order),
         })
         .order("id")
         .range(page * 10, page * 10 + 9);
@@ -183,7 +184,7 @@ function Directory({ workspace, currency }: Props) {
     <section className="space-y-5">
       {dialog}
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl">Clients</h1>
+        <div><h1 className="text-3xl">Clients</h1><p className="mt-1 text-sm text-muted-foreground">Select a name for history and payments.</p></div>
         <button
           disabled={busy}
           className={btn + " flex items-center gap-2"}
@@ -193,7 +194,7 @@ function Directory({ workspace, currency }: Props) {
           Add client
         </button>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="dir-toolbar flex flex-wrap gap-2">
         <form
           className="flex flex-1 gap-2"
           onSubmit={(e) => {
@@ -238,13 +239,13 @@ function Directory({ workspace, currency }: Props) {
             go(0);
           }}
         >
-          <option value="new">Newest first</option>
+          <option value="new">Newest first</option><option value="old">Oldest first</option><option value="status">Status A–Z</option><option value="reverse">Status Z–A</option>
           <option value="az">Name A–Z</option>
           <option value="za">Name Z–A</option>
         </select>
       </div>
 
-      <div className="rounded-2xl border bg-card p-4">
+      <div className="dir-wrap overflow-hidden rounded-2xl border bg-card">
         {result.isPending ? (
           <p>Loading clients…</p>
         ) : result.isError ? (
@@ -258,43 +259,7 @@ function Directory({ workspace, currency }: Props) {
               : "Add your first client to start your directory."}
           </p>
         ) : (
-          result.data.rows.map((row) => (
-            <article
-              key={row.id}
-              className="flex flex-wrap items-center gap-4 border-b py-4 last:border-0"
-            >
-              <div className="flex size-10 items-center justify-center rounded-full bg-accent font-bold text-accent-foreground">
-                {row.name[0]?.toUpperCase()}
-              </div>
-              <div className="min-w-0 flex-1 basis-36">
-                <h2 className="truncate">{row.name}</h2>
-                <p className="truncate text-sm text-muted-foreground">
-                  {[row.company_name, row.email, row.phone]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-              </div>
-              <span className="rounded-full bg-muted px-3 py-1 text-xs capitalize">
-                {row.deleted_at ? "Trash" : row.status}
-              </span>
-              {!row.deleted_at && (
-                <button
-                  className={field}
-                  disabled={busy}
-                  onClick={() => open(row)}
-                >
-                  View / edit
-                </button>
-              )}
-              <button
-                className="text-sm text-primary"
-                disabled={busy}
-                onClick={() => trash(row)}
-              >
-                {row.deleted_at ? "Restore" : "Move to trash"}
-              </button>
-            </article>
-          ))
+          <DirectoryTable rows={result.data.rows} workspace={workspace} busy={busy} open={open} trash={trash} order={order} sortBy={(value)=>{sort(value);go(0)}} />
         )}
       </div>
       <div className="flex items-center justify-between text-sm">
@@ -417,8 +382,8 @@ function Charts({ workspace, currency }: Props) {
     queryKey: ["charts", workspace],
     queryFn: async () => {
       const now = new Date();
-      const period = Array.from({ length: 12 }, (_, i) =>
-        new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + i, 1))
+      const period = Array.from({ length: 24 }, (_, i) =>
+        new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 23 + i, 1))
           .toISOString()
           .slice(0, 7),
       );
@@ -442,6 +407,20 @@ function Charts({ workspace, currency }: Props) {
         }
         if (data.length < 500) break;
       }
+      const balances:Record<string,{value:number;open:number}> = {}
+      for(let offset=0;;offset+=500){
+        const {data,error}=await db.from("invoice_summary")
+          .select("id,currency,balance_due,payment_status")
+          .eq("user_id",workspace).gt("balance_due",0).order("id").range(offset,offset+499)
+        if(error) throw Error("Invoice balances unavailable")
+        for(const invoice of data){
+          if(!invoice.currency || ["draft","void","voided","cancelled","canceled","paid"].includes(String(invoice.payment_status).toLowerCase()))continue
+          const bucket=balances[invoice.currency]??={value:0,open:0}
+          bucket.value+=Math.round(Number(invoice.balance_due)*100)
+          bucket.open++
+        }
+        if(data.length<500)break
+      }
       const statuses = [
         "planning",
         "in_progress",
@@ -462,7 +441,7 @@ function Charts({ workspace, currency }: Props) {
           return count;
         }),
       );
-      return { period, amounts, statuses, counts };
+      return { period, amounts, statuses, counts, balances };
     },
   });
   if (info.isPending)
@@ -487,13 +466,20 @@ function Charts({ workspace, currency }: Props) {
       }),
       received: (amounts[unit]?.[key] ?? 0) / 100,
     }));
-  const sum = rows.reduce((s, r) => s + r.received, 0);
+  const totalFor=(keys:string[])=>keys.reduce((v,key)=>v+(amounts[unit]?.[key]??0),0)
+  const current=totalFor(period.slice(-months))
+  const prior=totalFor(period.slice(-months*2,-months))
+  const sum=current/100
+  const cash=(value:number)=>unit+" "+(value/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})
+  const due=info.data.balances[unit]??{value:0,open:0}
+  const delta=prior>0?((current-prior)*100/prior):null
+  const previous=period.slice(-months*2,-months)
   const total = counts.reduce((a, b) => a + b, 0);
   return (
     <div className="grid min-w-0 gap-5 xl:grid-cols-[1.7fr_1fr]">
       <section className="min-w-0 rounded-2xl border bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2>Payments received</h2>
+          <h2>Cash overview</h2>
           <div className="flex gap-2">
             <select
               className={field}
@@ -502,7 +488,7 @@ function Charts({ workspace, currency }: Props) {
               onChange={(e) => change(e.target.value)}
             >
               {Array.from(
-                new Set([unit, currency, ...Object.keys(amounts)]),
+                new Set([unit, currency, ...Object.keys(amounts), ...Object.keys(info.data.balances)]),
               ).map((c) => (
                 <option key={c}>{c}</option>
               ))}
@@ -521,13 +507,13 @@ function Charts({ workspace, currency }: Props) {
             </select>
           </div>
         </div>
-        <p className="my-4 text-2xl font-semibold">
-          {unit}{" "}
-          {sum.toLocaleString("en-IN", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}
-        </p>
+        <div className="cf-money">
+          <div><span>Payments received</span><strong>{cash(current)}</strong>
+            <small>{delta===null?"No prior receipts":(delta>0?"+":"")+delta.toFixed(1)+"% vs prior period"}</small></div>
+          <div><span>Previous {months} months</span><strong>{cash(prior)}</strong><small>{previous[0]} – {previous[previous.length-1]}</small></div>
+          <div><span>Outstanding today</span><strong>{cash(due.value)}</strong><small>{due.open} open {due.open===1?"invoice":"invoices"} · All dates</small></div>
+        </div>
+        <p className="mb-3 text-xs text-muted-foreground">Payments by month · Current month to date</p>
         {sum === 0 ? (
           <div className="grid h-44 place-items-center rounded-xl bg-muted/50 p-5 text-center text-sm text-muted-foreground">
             No payments recorded in {unit} for this period.
@@ -535,7 +521,7 @@ function Charts({ workspace, currency }: Props) {
         ) : (
           <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={rows}>
+              <BarChart data={rows}><defs><linearGradient id="cf-revenue" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--primary)"/><stop offset="100%" stopColor="var(--primary)" stopOpacity={0.54}/></linearGradient></defs>
                 <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis
                   dataKey="month"
@@ -553,6 +539,7 @@ function Charts({ workspace, currency }: Props) {
                   tickLine={false}
                 />
                 <Tooltip
+                  formatter={(value)=>[cash(Math.round(Number(value)*100)),"Received"]}
                   cursor={{ fill: "var(--muted)" }}
                   contentStyle={{
                     background: "var(--card)",
@@ -562,8 +549,8 @@ function Charts({ workspace, currency }: Props) {
                 />
                 <Bar
                   dataKey="received"
-                  name={unit}
-                  fill="var(--primary)"
+                  name="Received"
+                  fill="url(#cf-revenue)"
                   radius={[5, 5, 0, 0]}
                   maxBarSize={46}
                 />
@@ -573,27 +560,15 @@ function Charts({ workspace, currency }: Props) {
         )}
       </section>
       <section className="rounded-2xl border bg-card p-5">
-        <h2>Project completion · All time</h2>
-        <p className="my-4 text-2xl font-semibold">
-          {total
-            ? Math.round((counts[3] * 100) / total) + "%"
-            : "No projects yet"}
-        </p>
-        {statuses.map((status, i) => (
-          <div
-            key={status}
-            className="my-3 grid grid-cols-[6rem_1fr_2rem] items-center gap-2 text-xs capitalize"
-          >
-            <span>{status.replace("_", " ")}</span>
-            <div className="h-2 overflow-hidden rounded-full bg-muted">
-              <div
-                className={i === 3 ? "h-full bg-success" : "h-full bg-primary"}
-                style={{ width: (total ? (counts[i] * 100) / total : 0) + "%" }}
-              />
-            </div>
-            <span className="text-right">{counts[i]}</span>
-          </div>
-        ))}
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2>Project completion</h2><span className="text-xs text-muted-foreground">All time</span></div>
+<div className="cf-progress">
+  <div className="cf-donut" style={{background: total ? "conic-gradient("+counts.map((count,i)=>{
+    const before=counts.slice(0,i).reduce((a,v)=>a+v,0)
+    return "var(--cf-stage-"+i+") "+before*100/total+"% "+(before+count)*100/total+"%"
+  }).join(",")+")" : "var(--muted)"}}>
+  <div><strong>{total?Math.round(100*counts[3]/total)+"%":"—"}</strong><span>{total?"Completed":"No projects"}</span></div></div>
+  <ul>{statuses.map((status,i)=><li key={status}><span style={{background:"var(--cf-stage-"+i+")"}}/>{status.replaceAll("_"," ")}<b>{counts[i]}</b></li>)}</ul>
+</div>
       </section>
     </div>
   );

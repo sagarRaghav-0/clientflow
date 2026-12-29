@@ -1,0 +1,26 @@
+
+.cf-bill-filter{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px}
+.cf-bill-filter span{font-size:13px;color:var(--muted-foreground)}
+.cf-ledger button>span{white-space:nowrap;font-weight:600}
+.cf-ledger button[data-state=paid]>span{background:#10b9811a;color:var(--success)}
+.cf-ledger button[data-state=overdue]>span{background:#ef444418;color:var(--destructive)}
+.cf-ledger button[data-state=partially_paid]>span{background:#f59e0b1c;color:var(--warning)}
+.cf-ledger button>strong,#invoice-paper{font-variant-numeric:tabular-nums}
+@media screen{
+.cf-ui main #invoice-paper{max-width:930px;margin-inline:auto;border-top:5px solid var(--primary);box-shadow:0 6px 24px #08092508}
+#invoice-paper+div{max-width:930px;margin-inline:auto}
+#invoice-paper th{background:var(--muted);padding:12px 8px;font-weight:600}
+#invoice-paper td{padding:14px 8px}
+#invoice-paper div.ml-auto>div:last-child{color:var(--primary);font-size:17px}
+#invoice-paper>div:nth-child(2){line-height:1.65;font-size:14px}
+#invoice-paper>div:nth-child(2) p:first-child{letter-spacing:.1em;color:var(--muted-foreground);margin-bottom:6px}
+#invoice-paper>p:last-child{font-size:14px;color:var(--muted-foreground)}
+}
+@media screen and (max-width:650px){
+.cf-bill-filter{grid-template-columns:1fr auto}.cf-bill-filter input{grid-column:1/-1}
+.cf-ledger button>div{flex-basis:100%}.cf-ledger button>strong{margin-left:auto}
+.cf-ui main #invoice-paper{padding:14px}
+#invoice-paper table{font-size:11px;table-layout:fixed}
+#invoice-paper th:first-child{width:35%}#invoice-paper th:nth-child(2){width:13%}
+#invoice-paper :is(th,td){padding:9px 2px;overflow-wrap:anywhere}
+}

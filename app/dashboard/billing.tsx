@@ -1,4 +1,6 @@
 "use client";
+import { InvoiceDownload } from "./invoice-download";
+import "./invoice-ui.css";
 import { toast } from "sonner";
 import { useDecision } from "./action-dialog";
 import { useState, type FormEvent } from "react";
@@ -44,6 +46,7 @@ function Ledger({ workspace, currency }: Props) {
   const db = useSupabase(),
     router = useRouter(),
     { user } = useUser();
+  const [statusFilter,setStatusFilter]=useState("")
   const [id, choose] = useState(""),
     [client, pick] = useState(""),
     [busy, wait] = useState(false),
@@ -229,6 +232,10 @@ function Ledger({ workspace, currency }: Props) {
       </button>
     );
   const { invoices, clients, projects, owner } = info.data;
+  const shown=invoices.filter(row=>{
+    const customerName=clients.find(c=>c.id===row.client_id)?.name
+    return (!statusFilter||row.payment_status===statusFilter)&&[customerName,row.title,row.invoice_code,row.payment_status?.replaceAll("_"," ")].join(" ").toLowerCase().includes(filter.trim().toLowerCase().replaceAll("_"," "))
+  })
   return (
     <section className="space-y-5">
       {dialog}
@@ -249,32 +256,20 @@ function Ledger({ workspace, currency }: Props) {
       )}
       {!id ? (
         <>
-          <input
-            type="search"
-            className={field + " w-full"}
-            placeholder="Search client, title, number or status"
-            aria-label="Search invoices"
-            value={filter}
-            onChange={(e) => search(e.target.value)}
-          />
-          <div className="divide-y rounded-2xl border bg-card">
-            {!invoices.length && (
-              <p className="p-6">
-                Create your first invoice to track payments.
-              </p>
-            )}
-            {invoices.map((i) => {
-              const name = clients.find((c) => c.id === i.client_id)?.name;
-              if (
-                ![name, i.title, i.invoice_code, i.payment_status]
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(filter.toLowerCase())
-              )
-                return null;
-              return (
-                <button
-                  key={i.id}
+          <div className="cf-bill-filter">
+          <input type="search" aria-label="Search invoices" className={field} placeholder="Search by client, title or number" value={filter} onChange={e=>search(e.target.value)}/>
+          <select aria-label="Payment status" className={field+" capitalize"} value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}>
+          <option value="">All statuses</option>
+          {Array.from(new Set(invoices.map(r=>r.payment_status))).map(status=>status?<option key={status} value={status}>{status.replaceAll("_"," ")}</option>:null)}
+          </select>
+          <span aria-live="polite">{shown.length} of {invoices.length}</span></div>
+          <div className="cf-ledger divide-y rounded-2xl border bg-card">
+          {!shown.length&&<p className="p-6">{invoices.length?"No matching invoices.":"Create your first invoice to track payments."}</p>}
+          {shown.map(i=>{
+            const name=clients.find(c=>c.id===i.client_id)?.name
+            return (
+              <button
+                  key={i.id} data-state={i.payment_status??""}
                   className="flex w-full flex-wrap items-center gap-4 p-5 text-left hover:bg-muted"
                   onClick={() => view(i.id ?? "")}
                 >
@@ -545,9 +540,18 @@ function Ledger({ workspace, currency }: Props) {
             </div>
             <p className="whitespace-pre-wrap">{inv.notes}</p>
           </article>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
+            <InvoiceDownload disabled={busy || details.isFetching || info.isFetching} data={{
+            code:inv.invoice_code||"Invoice",status:inv.status==="draft"?"Draft":(inv.payment_status||inv.status||"").replaceAll("_"," "),
+            title:inv.title||"",currency:inv.currency||"",dates:["Issued  "+(inv.issue_date||"—"),"Due  "+(inv.due_date||"—")],
+            from:[owner?.business_name||owner?.full_name||user?.fullName||"Freelancer",user?.primaryEmailAddress?.emailAddress||""].filter(Boolean),
+            to:[customer?.name||"—",customer?.company_name||"",customer?.email||""].filter(Boolean),
+            rows:details.data.items.map(line=>[line.description||"",String(line.quantity),money(line.unit_price),money(line.line_total)]),
+            totals:Object.entries({Subtotal:inv.subtotal,Discount:-Number(inv.discount_amount||0),Tax:inv.tax_amount,Total:inv.grand_total,Received:inv.amount_paid,...(inv.status==="issued"?{"Balance due":inv.balance_due}:{})}).map(([label,amount])=>[label,(inv.currency||"")+" "+money(amount)]),
+            notes:inv.notes||""
+            }}/>
             <button className={field} onClick={() => window.print()}>
-              Print / Save PDF
+              Print
             </button>
             {inv.status === "draft" && (
               <button
